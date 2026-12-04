@@ -123,6 +123,19 @@
 
     html {
       scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+    html, body, .chat-messages-scroll, .modal-card {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+    }
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    .chat-messages-scroll::-webkit-scrollbar,
+    .modal-card::-webkit-scrollbar {
+      display: none !important;
+      width: 0 !important;
+      height: 0 !important;
     }
 
     body {
