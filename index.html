@@ -2222,7 +2222,40 @@
       } catch (e) {}
     }
 
+    async function compressImageIfNeeded(file, maxDim = 1600, quality = 0.84) {
+      if (!file || !file.type || !file.type.startsWith("image/")) return file;
+      // Skip tiny images (< 180 KB) or SVGs/GIFs
+      if (file.size < 180 * 1024 || file.type === "image/svg+xml" || file.type === "image/gif") return file;
+      try {
+        const imgUrl = URL.createObjectURL(file);
+        const img = await new Promise((resolve, reject) => {
+          const i = new Image();
+          i.onload = () => resolve(i);
+          i.onerror = reject;
+          i.src = imgUrl;
+        });
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(imgUrl);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", quality));
+        if (blob && blob.size < file.size) {
+          return new File([blob], file.name.replace(/\.[^.]+$/, ".jpg"), { type: "image/jpeg" });
+        }
+      } catch (e) {}
+      return file;
+    }
+
     async function uploadPhotoToCloud(file) {
+      file = await compressImageIfNeeded(file);
       const ext = (file.name.split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "");
       const fileName = `mem_${Date.now()}_${Math.random().toString(36).slice(2, 7)}.${ext}`;
       if (sbClient) {
