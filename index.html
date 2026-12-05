@@ -660,6 +660,19 @@
     body.is-editing .chapter-edit-bar {
       display: flex;
     }
+    body.is-editing .movie-marquee-viewport,
+    body.is-editing .garden-marquee-wrap {
+      overflow-x: auto;
+    }
+    body.is-editing .movie-marquee-track,
+    body.is-editing .garden-marquee-track {
+      animation: none !important;
+      transform: none !important;
+      width: 100%;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
 
     /* ================= LAYOUT 1: Vintage Polaroid Scatter ================= */
     .polaroid-grid {
@@ -751,7 +764,7 @@
     .movie-marquee-track {
       display: flex;
       width: max-content;
-      animation: cinemaGlide 34s linear infinite;
+      animation: cinemaGlide 88s linear infinite;
     }
     .movie-fullbleed:hover .movie-marquee-track {
       animation-play-state: paused;
@@ -784,7 +797,7 @@
         max-height: 190px;
       }
       .movie-marquee-track {
-        animation-duration: 24s;
+        animation-duration: 65s;
       }
     }
     .movie-frame img {
@@ -1000,7 +1013,7 @@
       display: flex;
       gap: 22px;
       width: max-content;
-      animation: lettersGlide 44s linear infinite;
+      animation: lettersGlide 95s linear infinite;
       padding: 8px 12px;
     }
     .garden-marquee-wrap:hover .garden-marquee-track {
@@ -2408,7 +2421,7 @@
             `).join("") + `</div></div>`;
         } else if (ch.layout === "movie") {
           // Duplicate frames seamlessly so the horizontal cinema marquee loops infinitely without gaps
-          const looped = buildSeamlessLoop(ch.photos);
+          const looped = isEditing ? ch.photos : buildSeamlessLoop(ch.photos);
           bodyHTML = `
             <div class="movie-fullbleed">
               <div class="film-sprockets"></div>
@@ -2491,7 +2504,7 @@
             `;
             }).join("") + `</div></div>`;
         } else if (ch.layout === "arch") {
-          const loopedArch = buildSeamlessLoop(ch.photos);
+          const loopedArch = isEditing ? ch.photos : buildSeamlessLoop(ch.photos);
           bodyHTML = `<div class="garden-marquee-wrap"><div class="garden-marquee-track">` +
             loopedArch.map((p, idx) => `
               <div class="arch-card photo-card-wrap">
@@ -2734,6 +2747,7 @@
         byEllaTrigger.classList.add("unlocked");
         document.getElementById("editToolbar").classList.add("visible");
         syncEditableListeners();
+        renderChapters();
         renderKeepInTouchList();
         renderFriendNotes();
         showToast("Unlocked! Click any text to edit or add photos.");
@@ -2750,6 +2764,7 @@
       document.getElementById("editToolbar").classList.remove("visible");
       syncEditableListeners();
       saveState(true);
+      renderChapters();
       renderKeepInTouchList();
       renderFriendNotes();
       showToast("Saving all changes to cloud...");
@@ -3023,7 +3038,7 @@
       wrap.addEventListener("touchend", () => { setTimeout(() => { isHovering = false; }, 1200); }, { passive: true });
 
       function stepGlide() {
-        if (!isHovering && !lettersWrapDragging) {
+        if (!isHovering && !lettersWrapDragging && !isEditing) {
           const half = wrap.scrollWidth / 2;
           if (half > 0) {
             accum += 0.55;
