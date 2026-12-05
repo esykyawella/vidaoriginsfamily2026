@@ -1384,19 +1384,29 @@
       width: 100vw;
       margin-left: calc(50% - 50vw);
       margin-right: calc(50% - 50vw);
-      overflow: hidden;
+      overflow-x: auto;
+      overflow-y: hidden;
       padding: 20px 0 30px;
       position: relative;
+      cursor: grab;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      -webkit-overflow-scrolling: touch;
+    }
+    .letters-marquee-wrap::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    .letters-marquee-wrap.is-dragging {
+      cursor: grabbing;
+      user-select: none;
     }
     .letters-marquee-track {
       display: flex;
       gap: 24px;
       width: max-content;
-      animation: lettersGlide 52s linear infinite;
       padding: 10px 12px;
-    }
-    .letters-marquee-wrap:hover .letters-marquee-track {
-      animation-play-state: paused;
     }
     @keyframes lettersGlide {
       0% { transform: translateX(0); }
@@ -2922,7 +2932,64 @@
       }
     }
 
+    let lettersWrapDragging = false;
+    let lettersDragMoved = false;
+    (function initLettersDragAndGlide() {
+      const wrap = document.querySelector(".letters-marquee-wrap");
+      if (!wrap) return;
+      let isHovering = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+      let accum = 0;
+
+      wrap.addEventListener("mouseenter", () => { isHovering = true; });
+      wrap.addEventListener("mouseleave", () => { isHovering = false; lettersWrapDragging = false; wrap.classList.remove("is-dragging"); });
+
+      wrap.addEventListener("mousedown", (e) => {
+        lettersWrapDragging = true;
+        lettersDragMoved = false;
+        startX = e.pageX;
+        startScrollLeft = wrap.scrollLeft;
+        wrap.classList.add("is-dragging");
+      });
+      window.addEventListener("mousemove", (e) => {
+        if (!lettersWrapDragging) return;
+        const dx = e.pageX - startX;
+        if (Math.abs(dx) > 6) lettersDragMoved = true;
+        wrap.scrollLeft = startScrollLeft - dx;
+      });
+      window.addEventListener("mouseup", () => {
+        if (!lettersWrapDragging) return;
+        lettersWrapDragging = false;
+        wrap.classList.remove("is-dragging");
+        setTimeout(() => { lettersDragMoved = false; }, 80);
+      });
+
+      wrap.addEventListener("touchstart", () => { isHovering = true; }, { passive: true });
+      wrap.addEventListener("touchend", () => { setTimeout(() => { isHovering = false; }, 1200); }, { passive: true });
+
+      function stepGlide() {
+        if (!isHovering && !lettersWrapDragging) {
+          const half = wrap.scrollWidth / 2;
+          if (half > 0) {
+            accum += 0.55;
+            if (accum >= 1) {
+              const px = Math.floor(accum);
+              wrap.scrollLeft += px;
+              accum -= px;
+              if (wrap.scrollLeft >= half) {
+                wrap.scrollLeft -= half;
+              }
+            }
+          }
+        }
+        requestAnimationFrame(stepGlide);
+      }
+      requestAnimationFrame(stepGlide);
+    })();
+
     window.openLetterView = function(id) {
+      if (lettersDragMoved) return;
       const lt = (state.handwrittenLetters || []).find(l => l.id === id);
       if (!lt) return;
       const bodyText = lt.text || lt.note || "With love from your friend!";
