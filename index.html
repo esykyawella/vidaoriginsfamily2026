@@ -1661,7 +1661,6 @@
   <!-- Top-Right: Music (Auld Lang Syne) + Chat Room + Sit & Watch -->
   <div class="ambient-controls">
     <button id="musicToggleBtn" class="pill-btn" type="button">Music</button>
-    <button id="musicPauseBtn" class="pill-btn" type="button" style="display:none;">Pause</button>
     <button id="chatRoomNavBtn" class="pill-btn" type="button">Chat Room</button>
     <button id="autoWatchBtn" class="pill-btn" type="button">Sit &amp; Watch</button>
   </div>
@@ -2974,7 +2973,6 @@
     const musicToggleBtn = document.getElementById("musicToggleBtn");
     let currentSongIdx = 0;
 
-    const musicPauseBtn = document.getElementById("musicPauseBtn");
 
     function playPlaylistIndex(idx) {
       const list = state.playlist || [];
@@ -2994,7 +2992,6 @@
       customAudioEl.play().catch(() => {});
       musicToggleBtn.classList.add("active");
       musicToggleBtn.textContent = `Music (${currentSongIdx + 1}/${list.length})`;
-      if (musicPauseBtn) musicPauseBtn.style.display = "inline-flex";
       renderPlaylistUI();
     }
 
@@ -3048,7 +3045,6 @@
           currentSongIdx = 0;
           musicToggleBtn.classList.remove("active");
           musicToggleBtn.textContent = "Music";
-          if (musicPauseBtn) musicPauseBtn.style.display = "none";
         }
         return;
       }
@@ -3065,18 +3061,15 @@
       }
     });
 
-    if (musicPauseBtn) {
-      musicPauseBtn.addEventListener("click", () => {
-        if (customAudioEl && !customAudioEl.paused) {
-          customAudioEl.pause();
-        }
-        musicPlaying = false;
-        clearTimeout(musicTimer);
-        musicToggleBtn.classList.remove("active");
-        musicToggleBtn.textContent = "Music";
-        musicPauseBtn.style.display = "none";
-      });
-    }
+    // Double-click the single Music button anytime to pause immediately
+    musicToggleBtn.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+      if (customAudioEl && !customAudioEl.paused) customAudioEl.pause();
+      musicPlaying = false;
+      clearTimeout(musicTimer);
+      musicToggleBtn.classList.remove("active");
+      musicToggleBtn.textContent = "Music";
+    });
 
     const musicModal = document.getElementById("musicModal");
     document.getElementById("uploadMusicBtn").addEventListener("click", () => {
@@ -3151,7 +3144,50 @@
     renderFriendNotes();
     renderHandwrittenLetters();
     renderKeepInTouchList();
-    syncFromCloud();
+
+    let hasAutoStartedMusic = false;
+    function tryAutoStartMusic() {
+      if (hasAutoStartedMusic) return;
+      const list = state.playlist || [];
+      if (list.length > 0) {
+        if (!customAudioEl) {
+          currentSongIdx = 0;
+          customAudioEl = new Audio(list[0].url);
+          customAudioEl.onended = () => playPlaylistIndex(currentSongIdx + 1);
+        }
+        customAudioEl.play().then(() => {
+          hasAutoStartedMusic = true;
+          musicToggleBtn.classList.add("active");
+          musicToggleBtn.textContent = `Music (${currentSongIdx + 1}/${list.length})`;
+        }).catch(() => {
+          // Browser blocked autoplay before first tap: start on first interaction anywhere
+          const unlock = () => {
+            if (hasAutoStartedMusic) return;
+            hasAutoStartedMusic = true;
+            playPlaylistIndex(0);
+            document.removeEventListener("pointerdown", unlock);
+            document.removeEventListener("keydown", unlock);
+          };
+          document.addEventListener("pointerdown", unlock, { once: true });
+          document.addEventListener("keydown", unlock, { once: true });
+        });
+      } else {
+        const unlockFallback = () => {
+          if (hasAutoStartedMusic || musicPlaying) return;
+          hasAutoStartedMusic = true;
+          musicPlaying = true;
+          musicToggleBtn.classList.add("active");
+          musicToggleBtn.textContent = "Music • On";
+          startMusicLoop();
+        };
+        document.addEventListener("pointerdown", unlockFallback, { once: true });
+        document.addEventListener("keydown", unlockFallback, { once: true });
+      }
+    }
+
+    syncFromCloud().then(() => {
+      tryAutoStartMusic();
+    });
   </script>
 </body>
 </html>
