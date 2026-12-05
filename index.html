@@ -960,11 +960,23 @@
     .bento-card img {
       width: 100%;
       height: 100%;
-      min-height: 125px;
+      min-height: 145px;
       max-height: 250px;
       object-fit: cover;
       border-radius: 14px;
       display: block;
+    }
+    .bento-card.tall .photo-flip-inner,
+    .bento-card.tall .photo-flip-front {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .bento-card.tall img {
+      max-height: none;
+      flex: 1;
+      min-height: 340px;
     }
 
     /* ================= LAYOUT 6: Horizontal Gliding Ivy Garden Archway ================= */
