@@ -665,7 +665,8 @@
       overflow-x: auto;
     }
     body.is-editing .movie-marquee-track,
-    body.is-editing .garden-marquee-track {
+    body.is-editing .garden-marquee-track,
+    body.is-editing .letters-marquee-track {
       animation: none !important;
       transform: none !important;
       width: 100%;
@@ -2748,6 +2749,7 @@
         document.getElementById("editToolbar").classList.add("visible");
         syncEditableListeners();
         renderChapters();
+        renderHandwrittenLetters();
         renderKeepInTouchList();
         renderFriendNotes();
         showToast("Unlocked! Click any text to edit or add photos.");
@@ -2765,6 +2767,7 @@
       syncEditableListeners();
       saveState(true);
       renderChapters();
+      renderHandwrittenLetters();
       renderKeepInTouchList();
       renderFriendNotes();
       showToast("Saving all changes to cloud...");
@@ -2964,7 +2967,7 @@
         track.innerHTML = `<div style="padding:20px; color:var(--brown-soft);">No envelopes yet.</div>`;
         return;
       }
-      const looped = buildSeamlessLoop(letters);
+      const looped = isEditing ? letters : buildSeamlessLoop(letters);
       track.innerHTML = looped.map((lt, idx) => `
         <div class="letter-env-card" onclick="openLetterView('${lt.id}')">
           <div class="letter-env-flap"></div>
