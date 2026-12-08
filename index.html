@@ -300,6 +300,33 @@
       overflow: hidden;
       transition: opacity 1s ease, visibility 1s ease;
     }
+    .world-audio-hint {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255, 250, 246, 0.88);
+      border: 1px solid rgba(223, 155, 174, 0.55);
+      box-shadow: 0 8px 24px rgba(110, 80, 75, 0.14);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--brown);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      pointer-events: none;
+      animation: hintPulse 2s ease-in-out infinite;
+      display: none;
+    }
+    .world-audio-hint.is-visible { display: inline-flex; align-items: center; gap: 6px; }
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.03); }
+    }
     #worldJourneyOverlay.is-hidden {
       opacity: 0;
       visibility: hidden;
@@ -1936,7 +1963,7 @@
   <!-- WORLD MAP PAPER AIRPLANE JOURNEY OVERLAY -->
   <div id="worldJourneyOverlay">
     <div class="world-map-header">
-      <div style="font-size:0.74rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--sage); font-weight:700;">Origins • 2026</div>
+      <div style="font-size:0.74rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--sage); font-weight:700;">Origins</div>
       <h2 class="serif" style="margin:4px 0 2px; font-size:clamp(1.5rem, 3.6vw, 2.2rem); font-style:italic; color:var(--brown);">All Our Paths Led To Bahrain</h2>
     </div>
     <button id="skipJourneyBtn" class="pill-btn world-map-skip" type="button">Skip</button>
@@ -1944,6 +1971,8 @@
     <div class="world-svg-wrap">
       <svg id="worldMapSvg" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMid meet"></svg>
     </div>
+    <div id="audioAutoplayHint" class="world-audio-hint">♪ Tap anywhere to hear Auld Lang Syne</div>
+    <audio id="bgMusicAudio" preload="auto" playsinline style="display:none;"></audio>
 
 
   </div>
@@ -1973,7 +2002,7 @@
       <div class="willow-butterfly" style="right:22%; bottom:20%; animation-delay:-7s;"><svg width="26" height="26" viewBox="0 0 28 28" fill="none"><ellipse cx="9" cy="11" rx="6" ry="4.2" transform="rotate(-22 9 11)" fill="#FCEAF0" stroke="#D98FA4" stroke-width="0.8"/><ellipse cx="19" cy="11" rx="6" ry="4.2" transform="rotate(22 19 11)" fill="#FCEAF0" stroke="#D98FA4" stroke-width="0.8"/><ellipse cx="10" cy="18" rx="4.2" ry="3" fill="#FFF8E2" stroke="#D98FA4" stroke-width="0.7"/><ellipse cx="18" cy="18" rx="4.2" ry="3" fill="#FFF8E2" stroke="#D98FA4" stroke-width="0.7"/><line x1="14" y1="8" x2="14" y2="21" stroke="#B5697E" stroke-width="1.2"/></svg></div>
     </div>
     <div class="intro-center-card">
-      <div style="font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--sage); font-weight:700;">Origins • 2026</div>
+      <div style="font-size:0.78rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--sage); font-weight:700;">Origins</div>
       <h2 class="serif" style="margin:8px 0 6px; font-size:2.1rem; font-style:italic; color:var(--brown);">For Us &amp; Our Memories</h2>
       <p style="margin:0; font-size:0.9rem; color:var(--brown-soft); line-height:1.5;">Tap anywhere to enter with Auld Lang Syne</p>
       <button id="enterSiteBtn" class="intro-enter-btn" type="button">Enter Memories</button>
@@ -2025,7 +2054,7 @@
 
       <div class="hero-subtitle editable-highlight" id="heroSubtitle">For Us &amp; Our Favorite Days</div>
       <h1 class="hero-title editable-highlight" id="heroTitle">Our Little Forever</h1>
-      <div class="hero-date editable-highlight" id="heroDate">Origins • 2026</div>
+      <div class="hero-date editable-highlight" id="heroDate">Origins</div>
     </div>
 
     <p class="hero-note editable-highlight" id="heroNote" style="position:relative;">
@@ -2275,7 +2304,7 @@
     const DEFAULT_STATE = {
       heroSubtitle: "For Us & Our Favorite Days",
       heroTitle: "Our Little Forever",
-      heroDate: "Origins • 2026",
+      heroDate: "Origins",
       heroNote: "A quiet, private corner of the internet made just for us—to keep our laughter, late-night coffees, blurry snapshots, and softest memories safe together.",
       customAudioUrl: "",
       customAudioName: "",
@@ -2367,10 +2396,10 @@
           desc: "Portraits framed in soft sage and petals, celebrating each of us.",
           layout: "arch",
           photos: [
-            { id: "p21", src: makeArtSVG("🌸", "#FCEAF0", "#FAF5ED", "Portrait I"), caption: "Always smiling", date: "2026" },
-            { id: "p22", src: makeArtSVG("🌿", "#E8EFE0", "#FAF5ED", "Portrait II"), caption: "The quiet dreamer", date: "2026" },
-            { id: "p23", src: makeArtSVG("🎀", "#F7D6E0", "#FFFDF9", "Portrait III"), caption: "Heart of the group", date: "2026" },
-            { id: "p24", src: makeArtSVG("🦋", "#E8EFE0", "#FCEAF0", "Portrait IV"), caption: "Forever curious", date: "2026" }
+            { id: "p21", src: makeArtSVG("🌸", "#FCEAF0", "#FAF5ED", "Portrait I"), caption: "Always smiling", date: "" },
+            { id: "p22", src: makeArtSVG("🌿", "#E8EFE0", "#FAF5ED", "Portrait II"), caption: "The quiet dreamer", date: "" },
+            { id: "p23", src: makeArtSVG("🎀", "#F7D6E0", "#FFFDF9", "Portrait III"), caption: "Heart of the group", date: "" },
+            { id: "p24", src: makeArtSVG("🦋", "#E8EFE0", "#FCEAF0", "Portrait IV"), caption: "Forever curious", date: "" }
           ]
         },
         {
@@ -2395,7 +2424,7 @@
         { id: "lt1", from: "From Maya", text: "You've brought so much laughter and joy into our lives, filling our days with memories we'll treasure forever. No matter how far apart we may be, our hearts always stay connected.", src: makeArtSVG("🌸", "#FCEAF0", "#E8EFE0", "Maya & Ella") },
         { id: "lt2", from: "From Liam", text: "Here's to our late-night coffee runs, endless inside jokes, and every quiet moment we shared. Thank you for always being our safe space!", src: makeArtSVG("☕", "#FAF5ED", "#F4C2D0", "Coffee Days") },
         { id: "lt3", from: "From Hana", text: "Every photo we took together still makes me smile. Wishing you nothing but warm mornings and soft skies ahead, Ella!", src: makeArtSVG("🌷", "#FCEAF0", "#FAF5ED", "Spring Walk") },
-        { id: "lt4", from: "From Noah", text: "Origins 2026! Glad we made this little corner to keep all our favorite days together.", src: makeArtSVG("✨", "#E8EFE0", "#FAF5ED", "Starry Night") },
+        { id: "lt4", from: "From Noah", text: "Origins! Glad we made this little corner to keep all our favorite days together.", src: makeArtSVG("✨", "#E8EFE0", "#FAF5ED", "Starry Night") },
         { id: "lt5", from: "From Chloe", text: "Remember that rainy afternoon under one umbrella? I wouldn't trade those silly moments for anything in the world.", src: makeArtSVG("🌧️", "#FAF5ED", "#F4C2D0", "Rainy Day") },
         { id: "lt6", from: "From Min", text: "Thank you for listening, laughing, and always showing up. You mean so much to all of us!", src: makeArtSVG("🎀", "#FCEAF0", "#E8EFE0", "Best Times") },
         { id: "lt7", from: "From Zara", text: "No matter where life takes each of us next, we will always have these golden memories.", src: makeArtSVG("🦋", "#E8EFE0", "#FCEAF0", "Golden Hour") },
@@ -2676,7 +2705,7 @@
                       <img src="${p.src}" alt="${escapeHtml(p.caption)}" loading="lazy" />
                       <div class="movie-frame-caption">
                         <span class="editable-highlight" data-photo-id="${p.id}" data-ch-id="${ch.id}">${escapeHtml(p.caption)}</span>
-                        <span>${escapeHtml(p.date || '')}</span>
+                        <span>${escapeHtml((p.date || '').replace(/\s*[•·\-]?\s*2026\b/g, '').trim())}</span>
                       </div>
                     </div>
                   `).join("")}
@@ -2704,7 +2733,7 @@
                 <img src="${p.src}" alt="${escapeHtml(p.caption)}" loading="lazy" />
                 <div>
                   <div class="serif editable-highlight" style="font-size:1.25rem; font-weight:600;" data-photo-id="${p.id}" data-ch-id="${ch.id}">${escapeHtml(p.caption)}</div>
-                  <div style="font-size:0.82rem; color:var(--brown-soft); margin-top:4px;">${escapeHtml(p.date || '')}</div>
+                  <div style="font-size:0.82rem; color:var(--brown-soft); margin-top:4px;">${escapeHtml((p.date || '').replace(/\s*[•·\-]?\s*2026\b/g, '').trim())}</div>
                 </div>
               </div>
             `).join("") + `</div></div></div>`;
@@ -2718,11 +2747,11 @@
                     <img src="${p.src}" alt="${escapeHtml(p.caption)}" loading="lazy" />
                     <div class="handwritten editable-highlight" style="font-size:1.3rem; margin-top:8px;" data-photo-id="${p.id}" data-ch-id="${ch.id}">${escapeHtml(p.caption)}</div>
                   </div>
-                  <div class="scallop-badge">${escapeHtml(p.date || 'Memory')}</div>
+                  <div class="scallop-badge">${escapeHtml(((p.date || '').replace(/\s*[•·\-]?\s*2026\b/g, '').trim()) || 'Memory')}</div>
                   <div class="timeline-spacer"></div>
                 ` : `
                   <div class="timeline-spacer"></div>
-                  <div class="scallop-badge">${escapeHtml(p.date || 'Memory')}</div>
+                  <div class="scallop-badge">${escapeHtml(((p.date || '').replace(/\s*[•·\-]?\s*2026\b/g, '').trim()) || 'Memory')}</div>
                   <div class="timeline-card photo-card-wrap">
                     ${photoActionsHTML(ch.id, p.id)}
                     <img src="${p.src}" alt="${escapeHtml(p.caption)}" loading="lazy" />
@@ -2741,7 +2770,7 @@
                 <img src="${p.src}" alt="${escapeHtml(p.caption)}" loading="lazy" />
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-top:10px;">
                   <span class="handwritten editable-highlight" style="font-size:1.35rem;" data-photo-id="${p.id}" data-ch-id="${ch.id}">${escapeHtml(p.caption)}</span>
-                  <span style="font-size:0.78rem; color:var(--sage); font-weight:700;">${escapeHtml(p.date || '')}</span>
+                  <span style="font-size:0.78rem; color:var(--sage); font-weight:700;">${escapeHtml((p.date || '').replace(/\s*[•·\-]?\s*2026\b/g, '').trim())}</span>
                 </div>
               </div>
             `;
@@ -2935,7 +2964,7 @@
           id: "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
           src: srcUrl,
           caption: file.name.replace(/\.[^.]+$/, ""),
-          date: "2026"
+          date: ""
         });
       })).then(() => {
         saveState(true);
@@ -3035,10 +3064,10 @@
         desc,
         layout,
         photos: [
-          { id: newId + "_1", src: makeArtSVG("🌸", "#FCEAF0", "#FAF5ED", "Memory 1"), caption: "First snapshot", date: "2026" },
-          { id: newId + "_2", src: makeArtSVG("☕", "#E8EFE0", "#FAF5ED", "Memory 2"), caption: "Second snapshot", date: "2026" },
-          { id: newId + "_3", src: makeArtSVG("🎞️", "#F7D6E0", "#E8EFE0", "Memory 3"), caption: "Third snapshot", date: "2026" },
-          { id: newId + "_4", src: makeArtSVG("✨", "#FAF5ED", "#FCEAF0", "Memory 4"), caption: "Fourth snapshot", date: "2026" }
+          { id: newId + "_1", src: makeArtSVG("🌸", "#FCEAF0", "#FAF5ED", "Memory 1"), caption: "First snapshot", date: "" },
+          { id: newId + "_2", src: makeArtSVG("☕", "#E8EFE0", "#FAF5ED", "Memory 2"), caption: "Second snapshot", date: "" },
+          { id: newId + "_3", src: makeArtSVG("🎞️", "#F7D6E0", "#E8EFE0", "Memory 3"), caption: "Third snapshot", date: "" },
+          { id: newId + "_4", src: makeArtSVG("✨", "#FAF5ED", "#FCEAF0", "Memory 4"), caption: "Fourth snapshot", date: "" }
         ]
       });
       saveState();
@@ -3430,7 +3459,7 @@
     let audioCtx = null;
     let musicPlaying = false;
     let musicTimer = null;
-    let customAudioEl = null;
+    let customAudioEl = document.getElementById("bgMusicAudio");
 
     // Classic Auld Lang Syne melody (frequencies in Hz, duration in beats)
     const AULD_LANG_SYNE = [
@@ -3484,16 +3513,18 @@
       currentSongIdx = ((idx % list.length) + list.length) % list.length;
       musicPlaying = false;
       clearTimeout(musicTimer);
-      if (customAudioEl) {
-        customAudioEl.pause();
-        customAudioEl.onended = null;
-      }
+      if (!customAudioEl) customAudioEl = document.getElementById("bgMusicAudio") || new Audio();
+      customAudioEl.pause();
+      customAudioEl.onended = null;
       const song = list[currentSongIdx];
-      customAudioEl = new Audio(song.url);
+      if (customAudioEl.src !== song.url) customAudioEl.src = song.url;
       customAudioEl.onended = () => {
         playPlaylistIndex(currentSongIdx + 1);
       };
-      customAudioEl.play().catch(() => {});
+      customAudioEl.play().then(() => {
+        const hint = document.getElementById("audioAutoplayHint");
+        if (hint) hint.classList.remove("is-visible");
+      }).catch(() => {});
       musicToggleBtn.classList.add("active");
       musicToggleBtn.textContent = `Music (${currentSongIdx + 1}/${list.length})`;
       renderPlaylistUI();
@@ -3660,7 +3691,7 @@
     function hydrateAllTexts() {
       document.getElementById("heroSubtitle").textContent = state.heroSubtitle;
       document.getElementById("heroTitle").textContent = state.heroTitle;
-      document.getElementById("heroDate").textContent = state.heroDate;
+      document.getElementById("heroDate").textContent = (state.heroDate || "").replace(/\s*[•·\-]?\s*2026\b/g, "").trim() || "Origins";
       document.getElementById("heroNote").textContent = state.heroNote;
       if (state.customTexts) {
         Object.keys(state.customTexts).forEach(k => {
@@ -3679,42 +3710,112 @@
     renderKeepInTouchList();
 
     let hasAutoStartedMusic = false;
+    let usingSynthFallback = false;
+    let unlockBound = false;
+
+    function getAuldStartIndex(list) {
+      const idx = list.findIndex(sg => /auld/i.test(sg.name || ""));
+      return idx >= 0 ? idx : 0;
+    }
+
+    function hideAutoplayHint() {
+      const hint = document.getElementById("audioAutoplayHint");
+      if (hint) hint.classList.remove("is-visible");
+    }
+
+    function showAutoplayHint() {
+      const hint = document.getElementById("audioAutoplayHint");
+      if (hint && !hasAutoStartedMusic) hint.classList.add("is-visible");
+    }
+
+    function removeGlobalAudioUnlock() {
+      if (!unlockBound) return;
+      unlockBound = false;
+      document.removeEventListener("click", globalAudioUnlock, true);
+      document.removeEventListener("touchend", globalAudioUnlock, true);
+      document.removeEventListener("keydown", globalAudioUnlock, true);
+    }
+
+    function globalAudioUnlock(e) {
+      if (hasAutoStartedMusic) {
+        removeGlobalAudioUnlock();
+        hideAutoplayHint();
+        return;
+      }
+      if (e && e.target && e.target.closest && e.target.closest("#musicToggleBtn")) {
+        hasAutoStartedMusic = true;
+        removeGlobalAudioUnlock();
+        hideAutoplayHint();
+        return;
+      }
+      playAuldLangSyneFirst();
+    }
+
+    function bindGlobalAudioUnlock() {
+      if (unlockBound || hasAutoStartedMusic) return;
+      unlockBound = true;
+      document.addEventListener("click", globalAudioUnlock, true);
+      document.addEventListener("touchend", globalAudioUnlock, true);
+      document.addEventListener("keydown", globalAudioUnlock, true);
+    }
+
     function tryAutoStartMusic() {
-      if (hasAutoStartedMusic) return;
       const list = state.playlist || [];
       if (list.length > 0) {
-        if (!customAudioEl) {
-          currentSongIdx = 0;
-          customAudioEl = new Audio(list[0].url);
-          customAudioEl.onended = () => playPlaylistIndex(currentSongIdx + 1);
+        // If synth started earlier before cloud playlist arrived, seamlessly upgrade to real track
+        if (usingSynthFallback) {
+          usingSynthFallback = false;
+          musicPlaying = false;
+          clearTimeout(musicTimer);
+          hasAutoStartedMusic = true;
+          removeGlobalAudioUnlock();
+          hideAutoplayHint();
+          playPlaylistIndex(getAuldStartIndex(list));
+          return;
         }
+        if (hasAutoStartedMusic) return;
+        const startIdx = getAuldStartIndex(list);
+        currentSongIdx = startIdx;
+        if (!customAudioEl) customAudioEl = document.getElementById("bgMusicAudio") || new Audio();
+        if (customAudioEl.src !== list[startIdx].url) customAudioEl.src = list[startIdx].url;
+        customAudioEl.onended = () => playPlaylistIndex(currentSongIdx + 1);
         customAudioEl.play().then(() => {
           hasAutoStartedMusic = true;
+          removeGlobalAudioUnlock();
+          hideAutoplayHint();
           musicToggleBtn.classList.add("active");
           musicToggleBtn.textContent = `Music (${currentSongIdx + 1}/${list.length})`;
+          renderPlaylistUI();
         }).catch(() => {
-          // Browser blocked autoplay before first tap: start on first interaction anywhere
-          const unlock = () => {
-            if (hasAutoStartedMusic) return;
-            hasAutoStartedMusic = true;
-            playPlaylistIndex(0);
-            document.removeEventListener("pointerdown", unlock);
-            document.removeEventListener("keydown", unlock);
-          };
-          document.addEventListener("pointerdown", unlock, { once: true });
-          document.addEventListener("keydown", unlock, { once: true });
+          showAutoplayHint();
+          bindGlobalAudioUnlock();
         });
       } else {
-        const unlockFallback = () => {
-          if (hasAutoStartedMusic || musicPlaying) return;
-          hasAutoStartedMusic = true;
-          musicPlaying = true;
-          musicToggleBtn.classList.add("active");
-          musicToggleBtn.textContent = "Music • On";
-          startMusicLoop();
-        };
-        document.addEventListener("pointerdown", unlockFallback, { once: true });
-        document.addEventListener("keydown", unlockFallback, { once: true });
+        if (hasAutoStartedMusic) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx.resume().then(() => {
+            if (audioCtx.state === "running" && !hasAutoStartedMusic) {
+              hasAutoStartedMusic = true;
+              usingSynthFallback = true;
+              musicPlaying = true;
+              removeGlobalAudioUnlock();
+              hideAutoplayHint();
+              musicToggleBtn.classList.add("active");
+              musicToggleBtn.textContent = "Music • On";
+              startMusicLoop();
+            } else {
+              showAutoplayHint();
+              bindGlobalAudioUnlock();
+            }
+          }).catch(() => {
+            showAutoplayHint();
+            bindGlobalAudioUnlock();
+          });
+        } catch (err) {
+          showAutoplayHint();
+          bindGlobalAudioUnlock();
+        }
       }
     }
 
@@ -3726,13 +3827,14 @@
     function playAuldLangSyneFirst() {
       if (hasAutoStartedMusic) return;
       hasAutoStartedMusic = true;
+      removeGlobalAudioUnlock();
+      hideAutoplayHint();
       const list = state.playlist || [];
-      const auldIdx = list.findIndex(sg => /auld/i.test(sg.name || ""));
-      if (auldIdx >= 0) {
-        playPlaylistIndex(auldIdx);
-      } else if (list.length > 0) {
-        playPlaylistIndex(0);
+      if (list.length > 0) {
+        usingSynthFallback = false;
+        playPlaylistIndex(getAuldStartIndex(list));
       } else {
+        usingSynthFallback = true;
         musicPlaying = true;
         musicToggleBtn.classList.add("active");
         musicToggleBtn.textContent = "Music • On";
@@ -3932,7 +4034,7 @@
     // Start Auld Lang Syne immediately on load (no button required) + sync cloud
     tryAutoStartMusic();
     syncFromCloud().then(() => {
-      if (!hasAutoStartedMusic) tryAutoStartMusic();
+      if (!hasAutoStartedMusic || usingSynthFallback) tryAutoStartMusic();
     });
     runWorldJourney();
   </script>
