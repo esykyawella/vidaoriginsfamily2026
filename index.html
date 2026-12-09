@@ -1921,6 +1921,36 @@
       border: 2px solid var(--sage-pale);
       position: relative;
     }
+    .modal-card h3,
+    #letterViewSender {
+      padding-right: 36px;
+    }
+    .modal-close-x {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(223, 155, 174, 0.55);
+      background: linear-gradient(135deg, rgba(255, 252, 250, 0.92), rgba(252, 234, 240, 0.78));
+      box-shadow: 0 4px 12px rgba(92, 64, 51, 0.10), inset 0 1px 1px rgba(255, 255, 255, 0.95);
+      color: var(--brown-soft);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 20;
+      padding: 0;
+      transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+    .modal-close-x:hover,
+    .modal-close-x:active {
+      transform: scale(1.08);
+      background: linear-gradient(135deg, rgba(252, 234, 240, 0.96), rgba(247, 214, 224, 0.88));
+      color: var(--blush-deep);
+      border-color: rgba(181, 105, 126, 0.65);
+    }
     .letter-lightbox-card {
       max-width: 720px;
       width: 100%;
@@ -2147,6 +2177,7 @@
   <!-- PASSWORD MODAL ("by ella" -> Origins 2026) -->
   <div id="passwordModal" class="modal-backdrop">
     <div class="modal-card">
+      <button class="modal-close-x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <h3 style="margin:0 0 8px; font-size:1.7rem; font-style:italic;">Welcome back, Ella</h3>
       <p style="margin:0 0 16px; font-size:0.92rem; color:var(--brown-soft);">Enter your secret passphrase to edit texts, manage up to 300 photos, or add new chapters.</p>
       <input type="password" id="passwordInput" class="clean-input" placeholder="Enter password..." />
@@ -2161,6 +2192,7 @@
   <!-- ADD NEW CHAPTER MODAL (Custom Idea + Layout Picker) -->
   <div id="addChapterModal" class="modal-backdrop">
     <div class="modal-card">
+      <button class="modal-close-x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <h3 style="margin:0 0 8px; font-size:1.6rem; font-style:italic;">Add a New Chapter</h3>
       <p style="margin:0 0 14px; font-size:0.88rem; color:var(--brown-soft);">Create your own section with your idea and pick a layout style.</p>
       <div style="display:grid; gap:10px;">
@@ -2186,6 +2218,7 @@
   <!-- CENTERED SOFT-LIGHT GROUP CHAT ROOM MODAL -->
   <div id="chatRoomModal" class="modal-backdrop">
     <div class="modal-card chat-modal-card">
+      <button class="modal-close-x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <div>
           <h3 style="margin:0; font-size:1.65rem; font-style:italic; color:var(--brown);">Group Chat Room</h3>
@@ -2204,6 +2237,7 @@
   <!-- KEEP IN TOUCH MODAL (Instagram Accounts + WhatsApp Numbers, Editable in "by ella") -->
   <div id="keepInTouchModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:480px; max-height:86vh; overflow-y:auto;">
+      <button class="modal-close-x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h3 style="margin:0; font-size:1.65rem; font-style:italic;">Keep In Touch</h3>
       </div>
@@ -2224,6 +2258,7 @@
   <!-- OPENED HANDWRITTEN LETTER MODAL (No.2 Style: Polaroid + Auto-Sized Handwritten Paper, No Scrollbar) -->
   <div id="letterViewModal" class="modal-backdrop">
     <div class="modal-card opened-letter-stage">
+      <button class="modal-close-x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
         <span id="letterViewSender" class="handwritten" style="font-size:1.5rem; font-weight:700; color:var(--blush-deep);"></span>
       </div>
@@ -2243,6 +2278,7 @@
   <!-- ADD / EDIT HANDWRITTEN LETTER MODAL -->
   <div id="addLetterModal" class="modal-backdrop">
     <div class="modal-card">
+      <button class="modal-close-x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <h3 id="letterModalHeading" style="margin:0 0 8px; font-size:1.6rem; font-style:italic;">Add Handwritten Letter</h3>
       <p style="margin:0 0 14px; font-size:0.86rem; color:var(--brown-soft);">Write your friend's message and attach their polaroid photo (Max 40 envelopes).</p>
       <div style="display:grid; gap:10px;">
@@ -2265,7 +2301,7 @@
     <div class="modal-card" style="max-width:460px;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h3 style="margin:0; font-size:1.6rem; font-style:italic;">Music Playlist (Max 10)</h3>
-        <button id="closeMusicModalBtn" class="tool-btn" type="button">✕</button>
+        <button id="closeMusicModalBtn" class="modal-close-x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       </div>
       <p style="margin:0 0 12px; font-size:0.86rem; color:var(--brown-soft);">Upload up to 10 songs. If empty, the built-in Auld Lang Syne plays automatically.</p>
       <div id="playlistItemsList" style="margin-bottom:12px; display:grid; gap:8px;"></div>
@@ -2279,6 +2315,7 @@
   <!-- EDIT BACK-OF-PHOTO NOTE MODAL -->
   <div id="photoBackModal" class="modal-backdrop">
     <div class="modal-card" style="max-width:420px;">
+      <button class="modal-close-x" type="button" aria-label="Close"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
       <h3 style="margin:0 0 8px; font-size:1.55rem; font-style:italic;">Back-of-Photo Note</h3>
       <p style="margin:0 0 12px; font-size:0.85rem; color:var(--brown-soft);">This message appears when someone clicks the photo to flip it over.</p>
       <textarea id="photoBackNoteInput" maxlength="1200" class="clean-input" rows="5" placeholder="Write a sweet memory note or poem for the back of this photo (up to 1200 characters)..."></textarea>
@@ -3696,6 +3733,12 @@
     document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
       backdrop.addEventListener("click", (e) => {
         if (e.target === backdrop) backdrop.classList.remove("open");
+      });
+    });
+    document.querySelectorAll(".modal-close-x").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const backdrop = btn.closest(".modal-backdrop");
+        if (backdrop) backdrop.classList.remove("open");
       });
     });
 
