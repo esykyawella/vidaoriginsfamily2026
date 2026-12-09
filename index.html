@@ -1776,8 +1776,9 @@
 
     /* No.2 Opened Letter Modal (Zero Scrollbar, Polaroid + Scalloped Handwriting Card) */
     .opened-letter-stage {
-      max-width: 680px !important;
+      max-width: min(740px, 94vw) !important;
       width: 94vw;
+      max-height: 90vh;
       padding: 22px 20px 18px !important;
       background: linear-gradient(145deg, rgba(255, 251, 246, 0.92), rgba(250, 236, 240, 0.88)) !important;
       backdrop-filter: blur(20px) saturate(160%) !important;
@@ -1786,8 +1787,11 @@
       border-radius: 24px !important;
       box-shadow: 0 24px 60px rgba(40, 26, 22, 0.30) !important;
       position: relative;
-      overflow: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
+    .opened-letter-stage::-webkit-scrollbar { display: none; }
     .opened-letter-grid {
       display: grid;
       grid-template-columns: 205px 1fr;
@@ -1840,7 +1844,7 @@
     .scalloped-letter-paper {
       background: #FBF5E9;
       border-radius: 10px;
-      padding: 20px 22px;
+      padding: 22px 24px;
       border: 2px dashed rgba(196, 174, 145, 0.7);
       box-shadow: 0 10px 26px rgba(67, 46, 39, 0.14);
       position: relative;
@@ -1849,28 +1853,35 @@
       max-height: 58vh;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      overflow: hidden;
+      justify-content: flex-start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
+    .scalloped-letter-paper::-webkit-scrollbar { display: none; }
     @media (max-width: 640px) {
       .scalloped-letter-paper {
         min-height: 150px;
-        max-height: 44vh;
-        padding: 14px 16px;
+        max-height: 46vh;
+        padding: 16px 16px;
       }
     }
     .letter-gold-stars {
-      position: absolute;
-      top: 8px;
-      right: 12px;
+      position: sticky;
+      top: 0;
+      align-self: flex-end;
       font-size: 0.95rem;
       pointer-events: none;
+      margin-bottom: -14px;
+      z-index: 2;
     }
     .letter-handwriting-body {
       font-family: 'Patrick Hand', 'Caveat', cursive;
       color: #36241F;
-      line-height: 1.48;
-      margin: 0;
+      line-height: 1.52;
+      margin: auto 0;
+      white-space: pre-line;
       word-break: break-word;
     }
 
@@ -2236,8 +2247,8 @@
       <p style="margin:0 0 14px; font-size:0.86rem; color:var(--brown-soft);">Write your friend's message and attach their polaroid photo (Max 40 envelopes).</p>
       <div style="display:grid; gap:10px;">
         <input type="text" id="newLetterFrom" class="clean-input" placeholder="From (e.g., From Maya)" />
-        <textarea id="newLetterText" maxlength="500" class="clean-input" rows="4" placeholder="Write the letter message here (up to 500 characters)..."></textarea>
-        <div id="letterCharCount" style="font-size:0.76rem; color:var(--brown-soft); text-align:right; margin-top:-4px;">0 / 500</div>
+        <textarea id="newLetterText" maxlength="3000" class="clean-input" rows="6" placeholder="Write the letter message here (up to 3000 characters)..."></textarea>
+        <div id="letterCharCount" style="font-size:0.76rem; color:var(--brown-soft); text-align:right; margin-top:-4px;">0 / 3000</div>
         <label style="font-size:0.82rem; color:var(--brown-soft);">📷 Polaroid Photo (optional when editing):
           <input type="file" id="newLetterFile" accept="image/*" class="clean-input" style="margin-top:4px;" />
         </label>
@@ -3259,20 +3270,25 @@
     function autoSizeLetterText(el, text) {
       const len = (text || "").length;
       const isMobile = window.innerWidth <= 640;
-      let sizeRem = 1.25;
+      let sizeRem = 1.15;
       if (len < 60) sizeRem = isMobile ? 1.22 : 1.44;
       else if (len < 150) sizeRem = isMobile ? 1.08 : 1.26;
-      else if (len < 300) sizeRem = isMobile ? 0.94 : 1.08;
-      else sizeRem = isMobile ? 0.82 : 0.92;
+      else if (len < 320) sizeRem = isMobile ? 0.96 : 1.10;
+      else if (len < 700) sizeRem = isMobile ? 0.90 : 1.00;
+      else sizeRem = isMobile ? 0.88 : 0.96;
 
       el.style.fontSize = sizeRem + "rem";
       const paper = document.getElementById("letterPaperBox");
       if (!paper) return;
-      let tries = 0;
-      while (paper.scrollHeight > paper.clientHeight + 2 && sizeRem > 0.70 && tries < 14) {
-        sizeRem -= 0.04;
-        el.style.fontSize = sizeRem.toFixed(2) + "rem";
-        tries++;
+      paper.scrollTop = 0;
+      // For shorter letters, gently fit without needing scroll; for longer letters, keep a readable floor and allow smooth scrolling
+      if (len <= 550) {
+        let tries = 0;
+        while (paper.scrollHeight > paper.clientHeight + 2 && sizeRem > 0.84 && tries < 10) {
+          sizeRem -= 0.03;
+          el.style.fontSize = sizeRem.toFixed(2) + "rem";
+          tries++;
+        }
       }
     }
 
@@ -3363,6 +3379,7 @@
       document.getElementById("letterModalHeading").textContent = "Add Handwritten Letter";
       document.getElementById("newLetterFrom").value = "";
       document.getElementById("newLetterText").value = "";
+      if (letterCharCountEl) letterCharCountEl.textContent = "0 / 3000";
       document.getElementById("newLetterFile").value = "";
       addLetterModal.classList.add("open");
     };
@@ -3373,7 +3390,9 @@
       editingLetterId = id;
       document.getElementById("letterModalHeading").textContent = "Edit Handwritten Letter";
       document.getElementById("newLetterFrom").value = lt.from || "";
-      document.getElementById("newLetterText").value = lt.text || lt.note || "";
+      const existingTxt = lt.text || lt.note || "";
+      document.getElementById("newLetterText").value = existingTxt;
+      if (letterCharCountEl) letterCharCountEl.textContent = `${existingTxt.length} / 3000`;
       document.getElementById("newLetterFile").value = "";
       addLetterModal.classList.add("open");
     };
@@ -3680,14 +3699,21 @@
       });
     });
 
-    // Live 500-char counter for letter writing
+    // Live 3000-char counter for letter writing
     const newLetterTextEl = document.getElementById("newLetterText");
     const letterCharCountEl = document.getElementById("letterCharCount");
     if (newLetterTextEl && letterCharCountEl) {
       newLetterTextEl.addEventListener("input", () => {
-        letterCharCountEl.textContent = `${newLetterTextEl.value.length} / 500`;
+        letterCharCountEl.textContent = `${newLetterTextEl.value.length} / 3000`;
       });
     }
+    window.addEventListener("resize", () => {
+      const lv = document.getElementById("letterViewModal");
+      if (lv && lv.classList.contains("open")) {
+        const tEl = document.getElementById("letterViewText");
+        if (tEl) autoSizeLetterText(tEl, tEl.textContent || "");
+      }
+    });
 
     function hydrateAllTexts() {
       document.getElementById("heroSubtitle").textContent = state.heroSubtitle;
